@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Robô Sinais" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Robô de Sinais — Futebol Virtual</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Web App • Sinais manuais</p>
+        <h1>Robô de Sinais</h1>
+        <p class="subtitle">Futebol Virtual • Todas as ligas • Gestão de banca</p>
+      </div>
+      <button id="installHelpBtn" class="ghost-btn" type="button">Instalar</button>
+    </header>
+
+    <main>
+      <section id="home" class="page active">
+        <div class="warning-card">
+          <strong>Aviso importante</strong>
+          <p>Este app não aposta automaticamente, não acessa sua conta e não garante lucro. Ele apenas filtra sinais manuais com base em regras, odds, backtest, janelas e controle de risco.</p>
+        </div>
+
+        <div class="grid two">
+          <article class="card stat-card">
+            <span>Banca</span>
+            <strong id="homeBalance">R$ 500,00</strong>
+          </article>
+          <article class="card stat-card">
+            <span>Unidade</span>
+            <strong id="homeUnit">R$ 5,00</strong>
+          </article>
+          <article class="card stat-card">
+            <span>P&L do dia</span>
+            <strong id="homePnl">0.0 u</strong>
+          </article>
+          <article class="card stat-card">
+            <span>Entradas hoje</span>
+            <strong id="homeEntries">0</strong>
+          </article>
+        </div>
+
+        <article class="card">
+          <h2>Status de risco</h2>
+          <div id="riskStatus" class="risk-status"></div>
+        </article>
+
+        <article class="card">
+          <h2>Última decisão</h2>
+          <div id="lastDecision" class="empty-state">Nenhuma análise feita ainda.</div>
+        </article>
+      </section>
+
+      <section id="analysis" class="page">
+        <form id="analysisForm" class="form">
+          <article class="card">
+            <h2>1. Dados do jogo</h2>
+            <label>
+              Liga
+              <input id="league" type="text" value="Todas as ligas" autocomplete="off" />
+            </label>
+            <div class="split">
+              <label>
+                Mandante
+                <input id="homeTeam" type="text" placeholder="Time A" autocomplete="off" />
+              </label>
+              <label>
+                Visitante
+                <input id="awayTeam" type="text" placeholder="Time B" autocomplete="off" />
+              </label>
+            </div>
+            <div class="split">
+              <label>
+                Horário
+                <input id="analysisTime" type="time" />
+              </label>
+              <label>
+                Confirmações
+                <input id="confirmations" type="number" min="0" max="5" value="0" inputmode="numeric" />
+              </label>
+            </div>
+            <label>
+              Vantagem de ranking do favorito
+              <input id="favoriteRankDiff" type="number" min="0" max="10" value="0" inputmode="numeric" />
+              <small>Use 0 quando não houver favorito claro. Use 2 ou mais quando o ranking indicar vantagem relevante.</small>
+            </label>
+          </article>
+
+          <article class="card">
+            <h2>2. Perfil de placares</h2>
+            <p class="muted">Selecione os placares que aparecem como recorrentes na sua análise.</p>
+            <div id="scoreTags" class="tag-grid"></div>
+          </article>
+
+          <article class="card">
+            <h2>3. Mercados</h2>
+            <p class="muted">Preencha apenas os mercados que você deseja analisar. Os demais ficam bloqueados automaticamente.</p>
+            <div id="marketInputs"></div>
+          </article>
+
+          <article class="card sticky-action">
+            <button class="primary-btn" type="submit">Analisar robôs</button>
+            <button id="clearFormBtn" class="secondary-btn" type="button">Limpar formulário</button>
+          </article>
+        </form>
+      </section>
+
+      <section id="robots" class="page">
+        <article class="card">
+          <h2>Robôs configurados</h2>
+          <p class="muted">Os robôs monitoram todas as ligas, mas liberam sinal somente quando os filtros passam.</p>
+        </article>
+        <div id="robotsList"></div>
+      </section>
+
+      <section id="bankroll" class="page">
+        <article class="card">
+          <h2>Gestão de banca</h2>
+          <div class="split">
+            <label>
+              Banca atual
+              <input id="bankBalance" type="number" min="0" step="0.01" inputmode="decimal" />
+            </label>
+            <label>
+              Stake base %
+              <input id="bankStake" type="number" min="0.1" max="5" step="0.1" inputmode="decimal" />
+            </label>
+          </div>
+          <div class="split">
+            <label>
+              Stop loss em unidades
+              <input id="bankStopLoss" type="number" min="1" max="20" step="1" inputmode="numeric" />
+            </label>
+            <label>
+              Stop gain em unidades
+              <input id="bankStopGain" type="number" min="1" max="20" step="1" inputmode="numeric" />
+            </label>
+          </div>
+          <label>
+            Máximo de entradas por dia
+            <input id="bankMaxEntries" type="number" min="1" max="30" step="1" inputmode="numeric" />
+          </label>
+          <button id="saveBankrollBtn" class="primary-btn" type="button">Salvar banca</button>
+        </article>
+
+        <article class="card">
+          <h2>Resultado do dia</h2>
+          <div class="grid two">
+            <div class="mini-stat">
+              <span>Unidade</span>
+              <strong id="bankUnit">R$ 0,00</strong>
+            </div>
+            <div class="mini-stat">
+              <span>P&L</span>
+              <strong id="bankPnl">0.0 u</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Reds seguidos</span>
+              <strong id="bankReds">0</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Entradas</span>
+              <strong id="bankEntries">0</strong>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="greenBtn" class="green-btn" type="button">Registrar Green</button>
+            <button id="redBtn" class="red-btn" type="button">Registrar Red</button>
+          </div>
+          <button id="resetDayBtn" class="secondary-btn" type="button">Resetar dia</button>
+        </article>
+      </section>
+
+      <section id="history" class="page">
+        <article class="card">
+          <div class="section-title-row">
+            <div>
+              <h2>Histórico</h2>
+              <p class="muted">As decisões ficam salvas apenas neste aparelho.</p>
+            </div>
+            <button id="clearHistoryBtn" class="ghost-btn" type="button">Limpar</button>
+          </div>
+        </article>
+        <div id="historyList"></div>
+      </section>
+
+      <section id="install" class="page">
+        <article class="card">
+          <h2>Como instalar no iPhone</h2>
+          <ol class="steps">
+            <li>Hospede esta pasta em um endereço HTTPS, como Netlify, Vercel ou GitHub Pages.</li>
+            <li>Abra o link no Safari do iPhone.</li>
+            <li>Toque no botão de compartilhar.</li>
+            <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
+            <li>Abra pelo ícone criado.</li>
+          </ol>
+          <p class="muted">Abrir o arquivo local pelo app Arquivos pode funcionar para testar a tela, mas notificações, instalação como PWA e modo offline funcionam melhor quando o app está hospedado em HTTPS.</p>
+        </article>
+
+        <article class="card">
+          <h2>Hospedagem rápida</h2>
+          <p>O caminho mais simples é usar Netlify Drop:</p>
+          <ol class="steps">
+            <li>Descompacte o arquivo ZIP em um computador.</li>
+            <li>Entre em Netlify Drop.</li>
+            <li>Arraste a pasta inteira do Web App.</li>
+            <li>Copie o link gerado.</li>
+            <li>Abra o link no Safari do iPhone e salve na tela inicial.</li>
+          </ol>
+        </article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação">
+      <button data-page="home" class="nav-btn active" type="button">Início</button>
+      <button data-page="analysis" class="nav-btn" type="button">Análise</button>
+      <button data-page="robots" class="nav-btn" type="button">Robôs</button>
+      <button data-page="bankroll" class="nav-btn" type="button">Banca</button>
+      <button data-page="history" class="nav-btn" type="button">Histórico</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
